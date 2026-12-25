@@ -1,0 +1,7 @@
+# blood-bench
+
+> Reproducible, hardware-tagged benchmarks for Blood, maintained by Build on Blood.
+
+- run_bench.py: builds Blood and C from source, checks byte-identical output across Blood, C, and Python, times interleaved runs, writes results/*.json.
+- SCHEMA.md: receipt fields and evidence rules.
+- workloads/checksum_bench/: LCG fill plus FNV-1a 64 checksum in Blood, C, and Python.

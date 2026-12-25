@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "evidence": "MEASURED",
+  "workload": "checksum_bench",
+  "parameters": {
+    "bytes": 1048576,
+    "rounds": 16,
+    "runs": 9,
+    "warmup": 2
+  },
+  "correctness": {
+    "all_outputs_byte_identical": true,
+    "checksum": "8944424696091104219",
+    "sink": "1641448291504777776",
+    "outputs": {
+      "blood": "checksum=8944424696091104219 bytes=1048576 rounds=16 sink=1641448291504777776",
+      "c-clang-O2": "checksum=8944424696091104219 bytes=1048576 rounds=16 sink=1641448291504777776",
+      "python3": "checksum=8944424696091104219 bytes=1048576 rounds=16 sink=1641448291504777776"
+    }
+  },
+  "timing_method": "wall-clock per process (perf_counter), includes process startup; implementations interleaved; median of runs",
+  "results": {
+    "blood": {
+      "command": "./checksum_bench_blood <bytes> <rounds>",
+      "output": "checksum=8944424696091104219 bytes=1048576 rounds=16 sink=1641448291504777776",
+      "runs_ms": [
+        23.57,
+        23.642,
+        23.74,
+        23.753,
+        23.622,
+        23.715,
+        24.029,
+        23.781,
+        23.521
+      ],
+      "median_ms": 23.715,
+      "min_ms": 23.521,
+      "max_ms": 24.029,
+      "mib_per_s_median": 674.66,
+      "median_ratio_vs_c": 1.012
+    },
+    "c-clang-O2": {
+      "command": "./checksum_bench_c <bytes> <rounds>",
+      "output": "checksum=8944424696091104219 bytes=1048576 rounds=16 sink=1641448291504777776",
+      "runs_ms": [
+        23.258,
+        23.413,
+        23.442,
+        23.575,
+        23.341,
+        23.428,
+        23.444,
+        23.373,
+        23.47
+      ],
+      "median_ms": 23.428,
+      "min_ms": 23.258,
+      "max_ms": 23.575,
+      "mib_per_s_median": 682.93,
+      "median_ratio_vs_c": 1.0
+    },
+    "python3": {
+      "command": "python3 workloads/checksum_bench/python/checksum_bench.py <bytes> <rounds>",
+      "output": "checksum=8944424696091104219 bytes=1048576 rounds=16 sink=1641448291504777776",
+      "runs_ms": [
+        1499.228,
+        1499.319,
+        1497.314,
+        1501.574,
+        1600.766,
+        1516.583,
+        1508.278,
+        1550.712,
+        1486.364
+      ],
+      "median_ms": 1501.574,
+      "min_ms": 1486.364,
+      "max_ms": 1600.766,
+      "mib_per_s_median": 10.66,
+      "median_ratio_vs_c": 64.093
+    }
+  },
+  "toolchains": {
+    "blood": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+    "blood_build": "blood build --db <fresh-temp-db> -o <tmp>/checksum_bench_blood --release --opt 2",
+    "blood_artifact_sha256": "6c9d030e12c7c61e8aab0c7897d49319d8843389ae1136e78ae701c1dd4694cb",
+    "c": "Debian clang version 19.1.7 (3+b1)",
+    "c_build": "clang -O2 -std=c11 -Wall -Wextra -o <tmp>/checksum_bench_c workloads/checksum_bench/c/checksum_bench.c",
+    "c_artifact_sha256": "ab18ea7bd206a29bded05e44b06e0a326ac30a1d2cdee7ca634d8d3260980f3c",
+    "python": "3.13.5"
+  },
+  "hardware": {
+    "cpu_model": "Intel(R) Xeon(R) Processor",
+    "logical_cpus": 8,
+    "memory_mib": 16002,
+    "os": "Linux 6.12.115+",
+    "arch": "x86_64"
+  },
+  "sources_sha256": {
+    "workloads/checksum_bench/blood/src/main.blood": "a5f64b03b991e010731c258211a7bccdbb98f35648b5d246b2aa8b28221f82dd",
+    "workloads/checksum_bench/c/checksum_bench.c": "de7a837494f9e73130852fec919c94fd553e9cbd0931c32075999958b152b986",
+    "workloads/checksum_bench/python/checksum_bench.py": "04fc5f3429b54ea2c63fa9b6aa4a105df5ea8952d10e0b9efbb4eeaebae4395e"
+  },
+  "measured_at_utc": "2026-12-25T10:26:16Z",
+  "repro_command": "python3 run_bench.py --bytes 1048576 --rounds 16 --runs 9 --warmup 2"
+}
