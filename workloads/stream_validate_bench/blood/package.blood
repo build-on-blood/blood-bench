@@ -1,0 +1,8 @@
+Package {
+    name: "stream_validate_bench"
+    version: "0.1.0"
+    src: "src"
+    entry: "stream_validate_bench.main"
+    caps: [.Stdio, .Env]
+    test_caps: []
+}

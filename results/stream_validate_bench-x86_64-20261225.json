@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "evidence": "MEASURED",
+  "workload": "stream_validate_bench",
+  "parameters": {
+    "bytes": 4194304,
+    "rounds": 4,
+    "runs": 9,
+    "warmup": 2
+  },
+  "correctness": {
+    "all_outputs_byte_identical": true,
+    "implementations_compared": 4,
+    "records": "123372",
+    "digest": "6495373632529972942",
+    "sink": "16004892999709933928",
+    "outputs": {
+      "blood": "stream_validate records=123372 valid_json=61717 bad_json=15427 valid_csv=30685 bad_csv=15543 bytes=4194332 digest=6495373632529972942 sink=16004892999709933928",
+      "c-clang-O2": "stream_validate records=123372 valid_json=61717 bad_json=15427 valid_csv=30685 bad_csv=15543 bytes=4194332 digest=6495373632529972942 sink=16004892999709933928",
+      "node": "stream_validate records=123372 valid_json=61717 bad_json=15427 valid_csv=30685 bad_csv=15543 bytes=4194332 digest=6495373632529972942 sink=16004892999709933928",
+      "python3": "stream_validate records=123372 valid_json=61717 bad_json=15427 valid_csv=30685 bad_csv=15543 bytes=4194332 digest=6495373632529972942 sink=16004892999709933928"
+    }
+  },
+  "timing_method": "wall-clock per process (perf_counter), includes process startup; implementations interleaved; median of runs",
+  "results": {
+    "blood": {
+      "command": "./stream_validate_bench_blood <bytes> <rounds>",
+      "output": "stream_validate records=123372 valid_json=61717 bad_json=15427 valid_csv=30685 bad_csv=15543 bytes=4194332 digest=6495373632529972942 sink=16004892999709933928",
+      "runs_ms": [
+        64.013,
+        66.93,
+        60.94,
+        62.588,
+        61.467,
+        60.162,
+        60.483,
+        60.435,
+        70.303
+      ],
+      "median_ms": 61.467,
+      "min_ms": 60.162,
+      "max_ms": 70.303,
+      "mib_per_s_median": 260.3,
+      "median_ratio_vs_c": 0.89
+    },
+    "c-clang-O2": {
+      "command": "./stream_validate_bench_c <bytes> <rounds>",
+      "output": "stream_validate records=123372 valid_json=61717 bad_json=15427 valid_csv=30685 bad_csv=15543 bytes=4194332 digest=6495373632529972942 sink=16004892999709933928",
+      "runs_ms": [
+        85.209,
+        69.341,
+        70.264,
+        71.205,
+        66.987,
+        68.353,
+        69.073,
+        67.092,
+        68.304
+      ],
+      "median_ms": 69.073,
+      "min_ms": 66.987,
+      "max_ms": 85.209,
+      "mib_per_s_median": 231.64,
+      "median_ratio_vs_c": 1.0
+    },
+    "node": {
+      "command": "node workloads/stream_validate_bench/node/stream_validate_bench.js <bytes> <rounds>",
+      "output": "stream_validate records=123372 valid_json=61717 bad_json=15427 valid_csv=30685 bad_csv=15543 bytes=4194332 digest=6495373632529972942 sink=16004892999709933928",
+      "runs_ms": [
+        720.614,
+        703.081,
+        716.511,
+        742.916,
+        704.287,
+        753.588,
+        702.328,
+        690.386,
+        691.89
+      ],
+      "median_ms": 704.287,
+      "min_ms": 690.386,
+      "max_ms": 753.588,
+      "mib_per_s_median": 22.72,
+      "median_ratio_vs_c": 10.196
+    },
+    "python3": {
+      "command": "python3 workloads/stream_validate_bench/python/stream_validate_bench.py <bytes> <rounds>",
+      "output": "stream_validate records=123372 valid_json=61717 bad_json=15427 valid_csv=30685 bad_csv=15543 bytes=4194332 digest=6495373632529972942 sink=16004892999709933928",
+      "runs_ms": [
+        4501.62,
+        4462.428,
+        4607.295,
+        4450.151,
+        4683.595,
+        4465.514,
+        4426.721,
+        4536.456,
+        4572.548
+      ],
+      "median_ms": 4501.62,
+      "min_ms": 4426.721,
+      "max_ms": 4683.595,
+      "mib_per_s_median": 3.55,
+      "median_ratio_vs_c": 65.172
+    }
+  },
+  "toolchains": {
+    "blood": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+    "blood_build": "blood build --db <fresh-temp-db> -o <tmp>/stream_validate_bench_blood --release --opt 3",
+    "blood_test": "ok listed=0 picked=3 executed=0 passed=3 failed=0 skipped=0 refused=0 cached=3",
+    "blood_artifact_sha256": "db8168db3745e34c0c3c8065f9d15722a628fb0753ecffd5d0273b72fedecb35",
+    "c": "Debian clang version 19.1.7 (3+b1)",
+    "c_build": "clang -O2 -std=c11 -Wall -Wextra -o <tmp>/stream_validate_bench_c workloads/stream_validate_bench/c/stream_validate_bench.c",
+    "c_artifact_sha256": "c223ef779086b328fa1706348443f75449c62a93bf26202886c6da08cd3bb3f9",
+    "node": "Node.js v24.24.0",
+    "python": "Python 3.13.5"
+  },
+  "hardware": {
+    "cpu_model": "Intel(R) Xeon(R) Processor",
+    "logical_cpus": 8,
+    "memory_mib": 16002,
+    "os": "Linux 6.12.115+",
+    "arch": "x86_64"
+  },
+  "sources_sha256": {
+    "workloads/stream_validate_bench/blood/src/main.blood": "340dfac133baf98a7b7297f1c6e3b6e7a21f1faa8ce49da21705ef8cdf04b0bc",
+    "workloads/stream_validate_bench/c/stream_validate_bench.c": "212b0697aec095d0bb96e922c3747182f024602d5941ecc402b12914b030a545",
+    "workloads/stream_validate_bench/node/stream_validate_bench.js": "320c1afba6f7bdd1c5011d217e15e72a8be1240136727902961fb7cd143ab498",
+    "workloads/stream_validate_bench/python/stream_validate_bench.py": "c779f078bb811961860a51a737e3a41e6f3eb76172e3f679fbbf39469c2802d8"
+  },
+  "measured_at_utc": "2026-12-25T20:23:21Z",
+  "repro_command": "python3 run_stream_validate_bench.py --bytes 4194304 --rounds 4 --runs 9 --warmup 2"
+}

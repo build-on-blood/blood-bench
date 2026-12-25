@@ -1,0 +1,579 @@
+namespace stream_validate_bench
+
+@derive(Copy)
+pub struct Bad {}
+
+@overflow(wrap)
+fn lcg_next(x: u64) -> u64 {
+    x * 6364136223846793005 + 1442695040888963407
+}
+
+@overflow(wrap)
+fn fnv_step(h: u64, b: u8) -> u64 {
+    (h ^ b.to_u64()) * 1099511628211
+}
+
+@overflow(wrap)
+fn sink_step(s: u64, v: u64) -> u64 {
+    (s ^ v) * 1099511628211
+}
+
+@derive(Copy)
+pub struct Gen {
+    x: u64,
+}
+
+fn gen_next(mut g: Gen) -> u8 {
+    g.x = lcg_next(g.x)
+    ((g.x >> 33) & 255).to_u8()
+}
+
+fn push_letters(mut buf: Vec<u8>, mut g: Gen, n: u64) -> Gen {
+    let i: u64 = 0
+    while i < n {
+        let c = gen_next(mut g)
+        buf.push(97 + (c % 26))
+        i += 1
+    }
+    g
+}
+
+fn push_u64_dec(mut buf: Vec<u8>, v: u64) {
+    if v == 0 {
+        buf.push(48)
+        return
+    }
+    let tmp: [u8; 20] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    let n: u64 = 0
+    let x = v
+    while x > 0 {
+        tmp[n] = (48 + (x % 10)).to_u8()
+        n += 1
+        x = x / 10
+    }
+    while n > 0 {
+        n -= 1
+        buf.push(tmp[n])
+    }
+}
+
+fn push_lit(mut buf: Vec<u8>, lit: [u8]) {
+    let i: u64 = 0
+    while i < lit.len() {
+        buf.push(lit[i])
+        i += 1
+    }
+}
+
+fn q(mut buf: Vec<u8>) {
+    buf.push(34)
+}
+
+fn make_line(mut buf: Vec<u8>, mut g: Gen) -> Gen {
+    let kind = gen_next(mut g) % 8
+    let id = gen_next(mut g).to_u64() % 1000
+    let wlen = 3 + (gen_next(mut g) % 6).to_u64()
+    let word_buf: [u8; 16] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    let wi: u64 = 0
+    while wi < wlen {
+        let c = gen_next(mut g)
+        word_buf[wi] = 97 + (c % 26)
+        wi += 1
+    }
+    let word = word_buf[..wlen]
+
+    if kind <= 2 {
+        let a = gen_next(mut g)
+        let c = gen_next(mut g)
+        buf.push(123)
+        q(mut buf)
+        push_lit(mut buf, b"id")
+        q(mut buf)
+        buf.push(58)
+        push_u64_dec(mut buf, id)
+        buf.push(44)
+        q(mut buf)
+        push_lit(mut buf, b"tag")
+        q(mut buf)
+        buf.push(58)
+        q(mut buf)
+        push_lit(mut buf, word)
+        q(mut buf)
+        buf.push(44)
+        q(mut buf)
+        push_lit(mut buf, b"vals")
+        q(mut buf)
+        buf.push(58)
+        buf.push(91)
+        push_u64_dec(mut buf, a.to_u64())
+        buf.push(44)
+        push_u64_dec(mut buf, c.to_u64())
+        buf.push(93)
+        buf.push(44)
+        q(mut buf)
+        push_lit(mut buf, b"ok")
+        q(mut buf)
+        buf.push(58)
+        push_lit(mut buf, b"true")
+        buf.push(125)
+    } else if kind == 3 {
+        let bad = gen_next(mut g) % 5
+        if bad == 0 {
+            buf.push(123)
+            q(mut buf)
+            push_lit(mut buf, b"id")
+            q(mut buf)
+            buf.push(58)
+            push_u64_dec(mut buf, id)
+            buf.push(44)
+            q(mut buf)
+            push_lit(mut buf, b"tag")
+            q(mut buf)
+            buf.push(58)
+            q(mut buf)
+            push_lit(mut buf, word)
+            buf.push(125)
+        } else if bad == 1 {
+            buf.push(123)
+            q(mut buf)
+            push_lit(mut buf, b"id")
+            q(mut buf)
+            buf.push(58)
+            push_u64_dec(mut buf, id)
+            buf.push(44)
+            q(mut buf)
+            push_lit(mut buf, b"tag")
+            q(mut buf)
+            buf.push(58)
+            q(mut buf)
+            push_lit(mut buf, word)
+            buf.push(92)
+            buf.push(113)
+            q(mut buf)
+            buf.push(125)
+        } else if bad == 2 {
+            let a = gen_next(mut g)
+            let c = gen_next(mut g)
+            buf.push(123)
+            q(mut buf)
+            push_lit(mut buf, b"id")
+            q(mut buf)
+            buf.push(58)
+            push_u64_dec(mut buf, id)
+            buf.push(44)
+            q(mut buf)
+            push_lit(mut buf, b"vals")
+            q(mut buf)
+            buf.push(58)
+            buf.push(91)
+            push_u64_dec(mut buf, a.to_u64())
+            buf.push(44)
+            push_u64_dec(mut buf, c.to_u64())
+            buf.push(125)
+        } else if bad == 3 {
+            buf.push(123)
+            q(mut buf)
+            push_lit(mut buf, b"id")
+            q(mut buf)
+            buf.push(58)
+            push_u64_dec(mut buf, id)
+            buf.push(44)
+            buf.push(125)
+        } else {
+            buf.push(123)
+            q(mut buf)
+            push_lit(mut buf, b"id")
+            q(mut buf)
+            buf.push(58)
+            push_u64_dec(mut buf, id)
+            buf.push(44)
+            q(mut buf)
+            push_lit(mut buf, b"ok")
+            q(mut buf)
+            buf.push(58)
+            push_lit(mut buf, b"tru")
+            buf.push(125)
+        }
+    } else if kind <= 5 {
+        if gen_next(mut g) % 2 == 0 {
+            push_lit(mut buf, word)
+            buf.push(44)
+            push_u64_dec(mut buf, id)
+            buf.push(44)
+            g = push_letters(mut buf, mut g, 4)
+            push_lit(mut buf, b",ok")
+        } else {
+            q(mut buf)
+            push_lit(mut buf, word)
+            buf.push(44)
+            push_u64_dec(mut buf, id)
+            q(mut buf)
+            buf.push(44)
+            g = push_letters(mut buf, mut g, 3)
+            buf.push(44)
+            let z = gen_next(mut g)
+            push_u64_dec(mut buf, z.to_u64())
+            push_lit(mut buf, b",ok")
+        }
+    } else if kind == 6 {
+        let bad = gen_next(mut g) % 4
+        if bad == 0 {
+            push_lit(mut buf, word)
+            buf.push(44)
+            push_u64_dec(mut buf, id)
+            push_lit(mut buf, b",ok")
+        } else if bad == 1 {
+            push_lit(mut buf, word)
+            buf.push(44)
+            push_u64_dec(mut buf, id)
+            push_lit(mut buf, b",a,b,extra")
+        } else if bad == 2 {
+            q(mut buf)
+            push_lit(mut buf, word)
+            buf.push(44)
+            push_u64_dec(mut buf, id)
+            push_lit(mut buf, b",a,b")
+        } else {
+            push_lit(mut buf, word)
+            q(mut buf)
+            push_lit(mut buf, b"x,")
+            push_u64_dec(mut buf, id)
+            push_lit(mut buf, b",a,b")
+        }
+    } else {
+        buf.push(123)
+        q(mut buf)
+        push_lit(mut buf, b"id")
+        q(mut buf)
+        buf.push(58)
+        push_u64_dec(mut buf, id)
+        buf.push(44)
+        q(mut buf)
+        push_lit(mut buf, b"tag")
+        q(mut buf)
+        buf.push(58)
+        q(mut buf)
+        push_lit(mut buf, word)
+        buf.push(92)
+        q(mut buf)
+        g = push_letters(mut buf, mut g, 2)
+        q(mut buf)
+        buf.push(44)
+        q(mut buf)
+        push_lit(mut buf, b"ok")
+        q(mut buf)
+        buf.push(58)
+        push_lit(mut buf, b"false")
+        buf.push(125)
+    }
+    buf.push(10)
+    g
+}
+
+fn generate(target: u64) -> Vec<u8> {
+    let buf = Vec.new<u8>()
+    let g = Gen { x: 2685821657736338717 }
+    if target == 0 { return buf }
+    while buf.len() < target {
+        g = make_line(mut buf, mut g)
+    }
+    buf
+}
+
+fn skip_ws(d: [u8], i: u64) -> u64 {
+    let p = i
+    while p < d.len() && (d[p] == 32 || d[p] == 9 || d[p] == 10 || d[p] == 13) { p += 1 }
+    p
+}
+
+fn is_hex(b: u8) -> bool {
+    (b >= 48 && b <= 57) || (b >= 97 && b <= 102) || (b >= 65 && b <= 70)
+}
+
+// Returns next index, or d.len()+1 on failure.
+fn parse_string(d: [u8], i: u64) -> u64 {
+    let bad = d.len() + 1
+    if i >= d.len() || d[i] != 34 { return bad }
+    let p = i + 1
+    while p < d.len() {
+        let b = d[p]
+        if b == 34 { return p + 1 }
+        if b < 32 { return bad }
+        if b == 92 {
+            if p + 1 >= d.len() { return bad }
+            let e = d[p + 1]
+            if e == 34 || e == 92 || e == 47 || e == 98 || e == 102 || e == 110 || e == 114 || e == 116 {
+                p += 2
+                continue
+            }
+            if e == 117 {
+                if p + 5 >= d.len() { return bad }
+                let k: u64 = 2
+                while k <= 5 {
+                    if !is_hex(d[p + k]) { return bad }
+                    k += 1
+                }
+                p += 6
+                continue
+            }
+            return bad
+        }
+        p += 1
+    }
+    bad
+}
+
+fn parse_number(d: [u8], i: u64) -> u64 {
+    let bad = d.len() + 1
+    let p = i
+    if p < d.len() && d[p] == 45 { p += 1 }
+    if p >= d.len() || d[p] < 48 || d[p] > 57 { return bad }
+    if d[p] == 48 {
+        p += 1
+        if p < d.len() && d[p] >= 48 && d[p] <= 57 { return bad }
+    } else {
+        while p < d.len() && d[p] >= 48 && d[p] <= 57 { p += 1 }
+    }
+    if p < d.len() && d[p] == 46 {
+        p += 1
+        if p >= d.len() || d[p] < 48 || d[p] > 57 { return bad }
+        while p < d.len() && d[p] >= 48 && d[p] <= 57 { p += 1 }
+    }
+    if p < d.len() && (d[p] == 101 || d[p] == 69) {
+        p += 1
+        if p < d.len() && (d[p] == 43 || d[p] == 45) { p += 1 }
+        if p >= d.len() || d[p] < 48 || d[p] > 57 { return bad }
+        while p < d.len() && d[p] >= 48 && d[p] <= 57 { p += 1 }
+    }
+    p
+}
+
+fn lit_at(d: [u8], at: u64, lit: [u8]) -> bool {
+    if at > d.len() || lit.len() > d.len() - at { return false }
+    let j: u64 = 0
+    while j < lit.len() {
+        if d[at + j] != lit[j] { return false }
+        j += 1
+    }
+    true
+}
+
+fn parse_value(d: [u8], i: u64, depth: u64) -> u64 {
+    let bad = d.len() + 1
+    let p = skip_ws(d, i)
+    if p >= d.len() { return bad }
+    let b = d[p]
+    if b == 123 {
+        if depth + 1 > 64 { return bad }
+        p = skip_ws(d, p + 1)
+        if p < d.len() && d[p] == 125 { return p + 1 }
+        let going = true
+        while going {
+            p = skip_ws(d, p)
+            p = parse_string(d, p)
+            if p == bad { return bad }
+            p = skip_ws(d, p)
+            if p >= d.len() || d[p] != 58 { return bad }
+            p = parse_value(d, p + 1, depth + 1)
+            if p == bad { return bad }
+            p = skip_ws(d, p)
+            if p < d.len() && d[p] == 44 {
+                p += 1
+                continue
+            }
+            if p < d.len() && d[p] == 125 { return p + 1 }
+            return bad
+        }
+    }
+    if b == 91 {
+        if depth + 1 > 64 { return bad }
+        p = skip_ws(d, p + 1)
+        if p < d.len() && d[p] == 93 { return p + 1 }
+        let going = true
+        while going {
+            p = parse_value(d, p, depth + 1)
+            if p == bad { return bad }
+            p = skip_ws(d, p)
+            if p < d.len() && d[p] == 44 {
+                p += 1
+                continue
+            }
+            if p < d.len() && d[p] == 93 { return p + 1 }
+            return bad
+        }
+    }
+    if b == 34 { return parse_string(d, p) }
+    if lit_at(d, p, b"true") { return p + 4 }
+    if lit_at(d, p, b"false") { return p + 5 }
+    if lit_at(d, p, b"null") { return p + 4 }
+    if b == 45 || (b >= 48 && b <= 57) { return parse_number(d, p) }
+    bad
+}
+
+fn valid_json(line: [u8]) -> bool {
+    let bad = line.len() + 1
+    let end = parse_value(line, 0, 0)
+    if end == bad { return false }
+    end = skip_ws(line, end)
+    end == line.len()
+}
+
+fn valid_csv(line: [u8]) -> bool {
+    let n = line.len()
+    let cols: u64 = 1
+    let i: u64 = 0
+    let in_quotes = false
+    let after_quote = false
+    let field_start = true
+    while i < n {
+        let b = line[i]
+        if in_quotes {
+            if b == 34 {
+                if i + 1 < n && line[i + 1] == 34 {
+                    i += 2
+                    continue
+                }
+                in_quotes = false
+                after_quote = true
+            } else if b < 32 && b != 9 {
+                return false
+            }
+            i += 1
+            continue
+        }
+        if after_quote {
+            if b == 44 {
+                cols += 1
+                after_quote = false
+                field_start = true
+                i += 1
+                continue
+            }
+            return false
+        }
+        if b == 34 {
+            if !field_start { return false }
+            in_quotes = true
+            field_start = false
+            i += 1
+            continue
+        }
+        if b == 44 {
+            cols += 1
+            field_start = true
+            i += 1
+            continue
+        }
+        if b < 32 && b != 9 { return false }
+        field_start = false
+        i += 1
+    }
+    if in_quotes { return false }
+    cols == 4
+}
+
+fn classify(line: [u8]) -> u64 {
+    let i: u64 = 0
+    while i < line.len() && (line[i] == 32 || line[i] == 9) { i += 1 }
+    if i < line.len() && (line[i] == 123 || line[i] == 91) {
+        if valid_json(line) { return 1 }
+        return 2
+    }
+    if valid_csv(line) { return 3 }
+    4
+}
+
+fn fnv1a(data: [u8]) -> u64 {
+    let h: u64 = 14695981039346656037
+    let i: u64 = 0
+    while i < data.len() {
+        h = fnv_step(h, data[i])
+        i += 1
+    }
+    h
+}
+
+fn parse_u64(s: str) -> u64 fails { Bad } {
+    if s.len() == 0 { fail Bad {} }
+    let v: u64 = 0
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if c < 48 || c > 57 { fail Bad {} }
+        v = v * 10 + (c - 48).to_u64()
+    }
+    v
+}
+
+pub fn main() -> u8 needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let args = std.os.args()
+    let target: u64 = 4194304
+    let rounds: u64 = 4
+    if args.len() > 0 {
+        target = try { parse_u64(args[0])? } catch { _ => { std.sys.Stdio.eprintln("bad bytes argument"); return 2 } }
+    }
+    if args.len() > 1 {
+        rounds = try { parse_u64(args[1])? } catch { _ => { std.sys.Stdio.eprintln("bad rounds argument"); return 2 } }
+    }
+    if rounds == 0 { rounds = 1 }
+    let buf = generate(target)
+    let data = buf
+    let digest = fnv1a(data)
+    let sink: u64 = 0
+    let records: u64 = 0
+    let vj: u64 = 0
+    let bj: u64 = 0
+    let vc: u64 = 0
+    let bc: u64 = 0
+    let r: u64 = 0
+    while r < rounds {
+        records = 0
+        vj = 0
+        bj = 0
+        vc = 0
+        bc = 0
+        let start: u64 = 0
+        let i: u64 = 0
+        let n = data.len()
+        while i <= n {
+            if i == n || data[i] == 10 {
+                if i > start {
+                    let end = i
+                    if end > start && data[end - 1] == 13 { end -= 1 }
+                    if end > start {
+                        let code = classify(data[start..end])
+                        records += 1
+                        if code == 1 { vj += 1 }
+                        else if code == 2 { bj += 1 }
+                        else if code == 3 { vc += 1 }
+                        else { bc += 1 }
+                        sink = sink_step(sink, code)
+                        sink = sink_step(sink, end - start)
+                    }
+                }
+                start = i + 1
+            }
+            i += 1
+        }
+        sink = sink_step(sink, digest)
+        r += 1
+    }
+    let bytes = data.len()
+    std.sys.Stdio.write_out("stream_validate records=$records valid_json=$vj bad_json=$bj valid_csv=$vc bad_csv=$bc bytes=$bytes digest=$digest sink=$sink\n")?
+    0
+}
+
+test "fnv1a of foobar matches reference vector" {
+    assert fnv1a(b"foobar") == 0x85944171f73967e8
+}
+
+test "json validator accepts object and rejects unclosed string" {
+    assert valid_json(b"{}")
+    assert valid_json(b"[1,2,3]")
+    assert !valid_json(b"{bad")
+}
+
+test "csv validator requires four columns" {
+    assert valid_csv(b"a,b,c,d")
+    assert !valid_csv(b"a,b,c")
+    assert valid_csv(b"a,b,c,d")
+}
