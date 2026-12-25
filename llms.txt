@@ -7,3 +7,5 @@
 - SCHEMA.md: receipt fields and evidence rules.
 - workloads/checksum_bench/: LCG fill plus FNV-1a 64 checksum in Blood, C, and Python.
 - workloads/token_scan_bench/: structured token and delimiter scan with token counting and FNV-1a 64 digest in Blood, C, Node.js, and Python.
+- run_stream_validate_bench.py: same method for workloads/stream_validate_bench across Blood, C, Node.js, and Python.
+- workloads/stream_validate_bench/: seeded mixed NDJSON and CSV structural validation in Blood, C, Node.js, and Python.

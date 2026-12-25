@@ -1,6 +1,6 @@
 # Result receipt schema
 
-Each run of `run_bench.py` or `run_token_scan_bench.py` writes `results/<workload>-<arch>-<YYYYMMDD>.json`.
+Each run of `run_bench.py` or `run_token_scan_bench.py`, or `run_stream_validate_bench.py` writes `results/<workload>-<arch>-<YYYYMMDD>.json`.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -12,6 +12,7 @@ Each run of `run_bench.py` or `run_token_scan_bench.py` writes `results/<workloa
 | `correctness.checksum`, `correctness.sink` | string | Shared checksum and sink values |
 | `correctness.tokens`, `correctness.digest`, `correctness.sink` | string | Shared token count, FNV-1a 64 digest, and sink values (`token_scan_bench`) |
 | `correctness.implementations_compared` | integer | Number of implementations compared (`token_scan_bench`) |
+| `correctness.records`, `correctness.digest`, `correctness.sink` | string | Shared record count, FNV-1a 64 digest, and sink values (`stream_validate_bench`) |
 | `correctness.outputs` | object | Output line per implementation |
 | `timing_method` | string | What the timing includes and how runs are ordered |
 | `results.<impl>.runs_ms` | array | Per-run wall-clock milliseconds |
