@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "evidence": "MEASURED",
+  "workload": "token_scan_bench",
+  "parameters": {
+    "bytes": 1048576,
+    "rounds": 16,
+    "runs": 9,
+    "warmup": 2
+  },
+  "correctness": {
+    "all_outputs_byte_identical": true,
+    "implementations_compared": 4,
+    "tokens": "115043",
+    "digest": "15217536190285936553",
+    "sink": "519813594913604352",
+    "outputs": {
+      "blood": "tokens=115043 digest=15217536190285936553 bytes=1048576 rounds=16 sink=519813594913604352",
+      "c-clang-O2": "tokens=115043 digest=15217536190285936553 bytes=1048576 rounds=16 sink=519813594913604352",
+      "node": "tokens=115043 digest=15217536190285936553 bytes=1048576 rounds=16 sink=519813594913604352",
+      "python3": "tokens=115043 digest=15217536190285936553 bytes=1048576 rounds=16 sink=519813594913604352"
+    }
+  },
+  "timing_method": "wall-clock per process (perf_counter), includes process startup; implementations interleaved; median of runs",
+  "results": {
+    "blood": {
+      "command": "./token_scan_bench_blood <bytes> <rounds>",
+      "output": "tokens=115043 digest=15217536190285936553 bytes=1048576 rounds=16 sink=519813594913604352",
+      "runs_ms": [
+        33.148,
+        32.998,
+        33.059,
+        32.865,
+        33.214,
+        33.042,
+        33.298,
+        32.667,
+        35.208
+      ],
+      "median_ms": 33.059,
+      "min_ms": 32.667,
+      "max_ms": 35.208,
+      "mib_per_s_median": 483.98,
+      "median_ratio_vs_c": 0.645
+    },
+    "c-clang-O2": {
+      "command": "./token_scan_bench_c <bytes> <rounds>",
+      "output": "tokens=115043 digest=15217536190285936553 bytes=1048576 rounds=16 sink=519813594913604352",
+      "runs_ms": [
+        52.501,
+        53.075,
+        52.373,
+        50.048,
+        51.005,
+        51.53,
+        50.476,
+        51.22,
+        50.522
+      ],
+      "median_ms": 51.22,
+      "min_ms": 50.048,
+      "max_ms": 53.075,
+      "mib_per_s_median": 312.38,
+      "median_ratio_vs_c": 1.0
+    },
+    "node": {
+      "command": "node workloads/token_scan_bench/node/token_scan_bench.js <bytes> <rounds>",
+      "output": "tokens=115043 digest=15217536190285936553 bytes=1048576 rounds=16 sink=519813594913604352",
+      "runs_ms": [
+        1143.29,
+        1116.082,
+        1141.3,
+        1134.9,
+        1096.193,
+        1114.997,
+        1124.425,
+        1084.572,
+        1131.656
+      ],
+      "median_ms": 1124.425,
+      "min_ms": 1084.572,
+      "max_ms": 1143.29,
+      "mib_per_s_median": 14.23,
+      "median_ratio_vs_c": 21.953
+    },
+    "python3": {
+      "command": "python3 workloads/token_scan_bench/python/token_scan_bench.py <bytes> <rounds>",
+      "output": "tokens=115043 digest=15217536190285936553 bytes=1048576 rounds=16 sink=519813594913604352",
+      "runs_ms": [
+        2161.533,
+        2145.82,
+        2212.692,
+        2165.034,
+        2143.477,
+        2164.729,
+        2197.176,
+        2126.908,
+        2142.051
+      ],
+      "median_ms": 2161.533,
+      "min_ms": 2126.908,
+      "max_ms": 2212.692,
+      "mib_per_s_median": 7.4,
+      "median_ratio_vs_c": 42.201
+    }
+  },
+  "toolchains": {
+    "blood": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+    "blood_build": "blood build --db <fresh-temp-db> -o <tmp>/token_scan_bench_blood --release --opt 2",
+    "blood_test": "ok listed=0 picked=3 executed=0 passed=3 failed=0 skipped=0 refused=0 cached=3",
+    "blood_artifact_sha256": "ab96448f6fdbbbdff0446af689437bbeb2961d12ae09b8a87443a1d0bc38686a",
+    "c": "Debian clang version 19.1.7 (3+b1)",
+    "c_build": "clang -O2 -std=c11 -Wall -Wextra -o <tmp>/token_scan_bench_c workloads/token_scan_bench/c/token_scan_bench.c",
+    "c_artifact_sha256": "9a8d65036caa7f83eefff6530e63443cd28a23a6068ba4ce62f47f510cfdeb1b",
+    "node": "Node.js v24.24.0",
+    "python": "Python 3.13.5"
+  },
+  "hardware": {
+    "cpu_model": "Intel(R) Xeon(R) Processor",
+    "logical_cpus": 8,
+    "memory_mib": 16002,
+    "os": "Linux 6.12.115+",
+    "arch": "x86_64"
+  },
+  "sources_sha256": {
+    "workloads/token_scan_bench/blood/src/main.blood": "29fa754085020b9d454775c27063950e00f18ce84b0ac4da5a7022ea2624455f",
+    "workloads/token_scan_bench/c/token_scan_bench.c": "b8f0f5b6f6eab8d7695716129f51c6b80a1c43df1a30412c20e91246358d42e6",
+    "workloads/token_scan_bench/node/token_scan_bench.js": "f068d90d6cb4f9779a79c5b4493b4ac7834fc31192cb20959beca62e20befc9c",
+    "workloads/token_scan_bench/python/token_scan_bench.py": "17fa1aa3f4ed2406722e9e6442ba6d23069385131c7d4bd0ddf16c25d829a8e2"
+  },
+  "measured_at_utc": "2026-12-25T18:03:21Z",
+  "repro_command": "python3 run_token_scan_bench.py --bytes 1048576 --rounds 16 --runs 9 --warmup 2"
+}
