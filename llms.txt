@@ -3,5 +3,7 @@
 > Reproducible, hardware-tagged benchmarks for Blood, maintained by Build on Blood.
 
 - run_bench.py: builds Blood and C from source, checks byte-identical output across Blood, C, and Python, times interleaved runs, writes results/*.json.
+- run_token_scan_bench.py: same method for workloads/token_scan_bench across Blood, C, Node.js, and Python.
 - SCHEMA.md: receipt fields and evidence rules.
 - workloads/checksum_bench/: LCG fill plus FNV-1a 64 checksum in Blood, C, and Python.
+- workloads/token_scan_bench/: structured token and delimiter scan with token counting and FNV-1a 64 digest in Blood, C, Node.js, and Python.
